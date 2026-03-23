@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+   <meta name="apple-mobile-web-app-capable" content="yes">
+   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+   <meta name="theme-color" content="#0a0e17">
+   <title>Michael FX Journal</title>
+   
+   <!-- Base64 SVG Icon -->
+   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzBhMGUxNyIgcng9IjIwIi8+PHBhdGggZD0iTTIwIDcwIEw0MCA1MCBMNTUgNjUgTDgwIDMwIiBzdHJva2U9IiMwMGY1ZmYiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iODAiIGN5PSIzMCIgcj0iNSIgZmlsbD0iI2ZmZDcwMCIvPjx0ZXh0IHg9IjI1IiB5PSI0NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZDcwMCI+JDwvdGV4dD48L3N2Zz4=">
+   
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   
+   <style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+           -webkit-tap-highlight-color: transparent;
+       }
+       
+       :root {
+           --bg-primary: #0a0e17;
+           --bg-secondary: #111827;
+           --bg-card: rgba(17, 24, 39, 0.8);
+           --cyan: #00f5ff;
+           --gold: #ffd700;
+           --red: #ff4757;
+           --green: #2ed573;
+           --text-primary: #ffffff;
+           --text-secondary: #94a3b8;
+           --glass: rgba(255, 255, 255, 0.05);
+       }
+       
+       html, body {
+           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+           background: var(--bg-primary);
+           color: var(--text-primary);
+           min-height: 100vh;
+           overflow-x: hidden;
+           width: 100%;
+           -webkit-font-smoothing: antialiased;
+           -moz-osx-font-smoothing: grayscale;
+       }
+       
+       .header {
+           background: linear-gradient(135deg, rgba(0, 245, 255, 0.1), rgba(255, 215, 0, 0.1));
+           backdrop-filter: blur(20px);
+           padding: clamp(12px, 3vw, 20px);
+           text-align: center;
+           border-bottom: 1px solid var(--glass);
+           position: sticky;
+           top: 0;
+           z-index: 100;
+           width: 100%;
+       }
+       
+       .header h1 {
+           font-size: clamp(1.2rem, 4vw, 1.8rem);
+           background: linear-gradient(90deg, var(--cyan), var(--gold));
+           -webkit-background-clip: text;
+           -webkit-text-fill-color: transparent;
+           font-weight: 700;
+           line-height: 1.2;
+       }
+       
+       .stats-grid {
+           display: grid;
+           grid-template-columns: repeat(2, 1fr);
+           gap: clamp(8px, 2vw, 12px);
+           padding: clamp(12px, 3vw, 16px);
+           width: 100%;
+       }
+       
+       @media (min-width: 480px) {
+           .stats-grid {
+               grid-template-columns: repeat(3, 1fr);
+           }
+       }
+       
+       @media (min-width: 768px) {
+           .stats-grid {
+               grid-template-columns: repeat(4, 1fr);
+           }
+       }
+       
+       @media (min-width: 1024px) {
+           .stats-grid {
+               grid-template-columns: repeat(7, 1fr);
+           }
+       }
+       
+       .stat-card {
+           background: var(--glass);
+           backdrop-filter: blur(20px);
+           border: 1px solid rgba(0, 245, 255, 0.2);
+           border-radius: clamp(12px, 2vw, 16px);
+           padding: clamp(12px, 3vw, 16px);
+           text-align: center;
+           transition: transform 0.3s ease, border-color 0.3s ease;
+           min-height: 80px;
+           display: flex;
+           flex-direction: column;
+           justify-content: center;
+       }
+       
+       .stat-card:hover {
+           transform: translateY(-2px);
+           border-color: var(--cyan);
+       }
+       
+       .stat-label {
+           font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+           color: var(--text-secondary);
+           text-transform: uppercase;
+           letter-spacing: 0.5px;
+           margin-bottom: 6px;
+           line-height: 1.2;
+       }
+       
+       .stat-value {
+           font-size: clamp(1rem, 3vw, 1.25rem);
+           font-weight: 700;
+           color: var(--cyan);
+           line-height: 1.3;
+           word-break: break-word;
+       }
+       
+       .stat-value.gold {
+           color: var(--gold);
+       }
+       
+       .stat-value.green {
+           color: var(--green);
+       }
+       
+       .stat-value.red {
+           color: var(--red);
+       }
+       
+       input.stat-input {
+           background: transparent;
+           border: 1px solid var(--cyan);
+           color: var(--cyan);
+           font-size: clamp(1rem, 3vw, 1.25rem);
+           font-weight: 700;
+           text-align: center;
+           width: 100%;
+           border-radius: 8px;
+           padding: 4px;
+           min-width: 0;
+       }
+       
+       input.stat-input:focus {
+           outline: none;
+           background: rgba(0, 245, 255, 0.1);
+       }
+       
+       .charts-section {
+           padding: clamp(12px, 3vw, 16px);
+           display: grid;
+           gap: clamp(12px, 2vw, 16px);
+           width: 100%;
+       }
+       
+       @media (min-width: 640px) {
+           .charts-section {
+               grid-template-columns: repeat(2, 1fr);
+           }
+       }
+       
+       @media (min-width: 1024px) {
+           .charts-section {
+               grid-template-columns: repeat(3, 1fr);
+           }
+       }
+       
+       .chart-container {
+           background: var(--glass);
+           backdrop-filter: blur(20px);
+           border: 1px solid rgba(0, 245, 255, 0.1);
+           border-radius: clamp(12px, 2vw, 16px);
+           padding: clamp(12px, 3vw, 16px);
+           width: 100%;
+       }
+       
+       .chart-title {
+           font-size: clamp(0.75rem, 2vw, 0.875rem);
+           color: var(--text-secondary);
+           margin-bottom: 12px;
+           text-align: center;
+           text-transform: uppercase;
+           letter-spacing: 1px;
+           font-weight: 600;
+       }
+       
+       .chart-wrapper {
+           position: relative;
+           height: clamp(180px, 30vw, 220px);
+           width: 100%;
+       }
+       
+       .action-bar {
+           display: flex;
+           gap: clamp(6px, 1.5vw, 8px);
+           padding: clamp(12px, 3vw, 16px);
+           flex-wrap: wrap;
+           justify-content: center;
+           width: 100%;
+       }
+       
+       .btn {
+           padding: clamp(10px, 2.5vw, 12px) clamp(16px, 4vw, 20px);
+           border: none;
+           border-radius: 12px;
+           font-size: clamp(0.8rem, 2vw, 0.875rem);
+           font-weight: 600;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           text-transform: uppercase;
+           letter-spacing: 0.5px;
+           flex: 1 1 auto;
+           min-width: 120px;
+           max-width: 200px;
+           touch-action: manipulation;
+       }
+       
+       .btn-primary {
+           background: linear-gradient(135deg, var(--cyan), #0099cc);
+           color: var(--bg-primary);
+       }
+       
+       .btn-secondary {
+           background: var(--glass);
+           color: var(--text-primary);
+           border: 1px solid rgba(0, 245, 255, 0.3);
+       }
+       
+       .btn-gold {
+           background: linear-gradient(135deg, var(--gold), #cc9900);
+           color: var(--bg-primary);
+       }
+       
+       .btn:disabled {
+           opacity: 0.6;
+           cursor: not-allowed;
+       }
+       
+       .btn:active:not(:disabled) {
+           transform: scale(0.95);
+       }
+       
+       .table-container {
+           overflow-x: auto;
+           -webkit-overflow-scrolling: touch;
+           margin: clamp(12px, 3vw, 16px);
+           border-radius: clamp(12px, 2vw, 16px);
+           border: 1px solid var(--glass);
+           background: var(--bg-secondary);
+           width: calc(100% - clamp(24px, 6vw, 32px));
+       }
+       
+       table {
+           width: 100%;
+           min-width: 1400px;
+           border-collapse: collapse;
+           font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+       }
+       
+       th {
+           background: rgba(0, 245, 255, 0.1);
+           color: var(--cyan);
+           padding: clamp(8px, 2vw, 12px) clamp(4px, 1vw, 8px);
+           text-transform: uppercase;
+           font-size: clamp(0.55rem, 1.2vw, 0.65rem);
+           letter-spacing: 0.5px;
+           position: sticky;
+           top: 0;
+           white-space: nowrap;
+           font-weight: 600;
+       }
+       
+       td {
+           padding: clamp(4px, 1vw, 8px);
+           border-bottom: 1px solid var(--glass);
+           text-align: center;
+       }
+       
+       tr:nth-child(even) {
+           background: rgba(255, 255, 255, 0.02);
+       }
+       
+       tr:hover {
+           background: rgba(0, 245, 255, 0.05);
+       }
+       
+       input, select {
+           background: var(--bg-primary);
+           border: 1px solid rgba(0, 245, 255, 0.2);
+           color: var(--text-primary);
+           padding: clamp(3px, 1vw, 6px);
+           border-radius: 6px;
+           font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+           width: 100%;
+           min-width: 40px;
+           max-width: 100%;
+       }
+       
+       input:focus, select:focus {
+           outline: none;
+           border-color: var(--cyan);
+       }
+       
+       input[type="checkbox"] {
+           width: auto;
+           min-width: auto;
+           accent-color: var(--cyan);
+           transform: scale(1.1);
+       }
+       
+       input[type="time"] {
+           min-width: 60px;
+       }
+       
+       input[readonly] {
+           background: rgba(255, 255, 255, 0.05);
+           color: var(--text-secondary);
+       }
+       
+       .locked-row {
+           position: relative;
+       }
+       
+       .locked-row::after {
+           content: '🔒';
+           position: absolute;
+           right: 8px;
+           top: 50%;
+           transform: translateY(-50%);
+           font-size: clamp(0.75rem, 2vw, 0.875rem);
+           pointer-events: none;
+       }
+       
+       .modal-overlay {
+           position: fixed;
+           top: 0;
+           left: 0;
+           right: 0;
+           bottom: 0;
+           background: rgba(0, 0, 0, 0.95);
+           backdrop-filter: blur(10px);
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           z-index: 1000;
+           opacity: 0;
+           visibility: hidden;
+           transition: all 0.3s ease;
+           padding: 20px;
+       }
+       
+       .modal-overlay.active {
+           opacity: 1;
+           visibility: visible;
+       }
+       
+       .modal {
+           background: var(--bg-secondary);
+           border: 1px solid var(--cyan);
+           border-radius: clamp(20px, 4vw, 24px);
+           padding: clamp(24px, 5vw, 32px);
+           width: 100%;
+           max-width: 420px;
+           text-align: center;
+           box-shadow: 0 0 60px rgba(0, 245, 255, 0.3);
+           max-height: 90vh;
+           overflow-y: auto;
+       }
+       
+       .modal-icon {
+           font-size: clamp(3rem, 8vw, 4rem);
+           margin-bottom: 16px;
+       }
+       
+       .modal h2 {
+           color: var(--gold);
+           margin-bottom: 16px;
+           font-size: clamp(1.25rem, 4vw, 1.5rem);
+       }
+       
+       .modal p {
+           color: var(--text-secondary);
+           margin-bottom: 24px;
+           line-height: 1.6;
+           font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+       }
+       
+       .payment-box {
+           background: var(--glass);
+           border-radius: 12px;
+           padding: clamp(12px, 3vw, 16px);
+           margin-bottom: 20px;
+           border: 1px solid rgba(255, 215, 0, 0.3);
+       }
+       
+       .payment-detail {
+           display: flex;
+           justify-content: space-between;
+           margin: 8px 0;
+           font-size: clamp(0.8rem, 2vw, 0.9rem);
+           flex-wrap: wrap;
+           gap: 4px;
+       }
+       
+       .payment-label {
+           color: var(--text-secondary);
+       }
+       
+       .payment-value {
+           color: var(--gold);
+           font-weight: 600;
+           word-break: break-all;
+       }
+       
+       .pin-input {
+           width: 100%;
+           padding: clamp(12px, 3vw, 16px);
+           font-size: clamp(1rem, 3vw, 1.25rem);
+           text-align: center;
+           letter-spacing: 4px;
+           background: var(--bg-primary);
+           border: 2px solid var(--cyan);
+           border-radius: 12px;
+           color: var(--cyan);
+           margin-bottom: 16px;
+           text-transform: uppercase;
+       }
+       
+       .pin-input:focus {
+           outline: none;
+           box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+       }
+       
+       .whatsapp-btn {
+           display: inline-flex;
+           align-items: center;
+           justify-content: center;
+           gap: 8px;
+           background: #25d366;
+           color: white;
+           padding: clamp(10px, 2.5vw, 12px) clamp(20px, 4vw, 24px);
+           border-radius: 12px;
+           text-decoration: none;
+           font-weight: 600;
+           margin-bottom: 20px;
+           font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+           width: 100%;
+           transition: transform 0.2s ease;
+       }
+       
+       .whatsapp-btn:active {
+           transform: scale(0.98);
+       }
+       
+       ::-webkit-scrollbar {
+           height: 8px;
+           width: 8px;
+       }
+       
+       ::-webkit-scrollbar-track {
+           background: var(--bg-primary);
+       }
+       
+       ::-webkit-scrollbar-thumb {
+           background: var(--cyan);
+           border-radius: 4px;
+       }
+       
+       @media (max-width: 380px) {
+           .stats-grid {
+               grid-template-columns: 1fr;
+           }
+           
+           .btn {
+               max-width: none;
+               width: 100%;
+           }
+       }
+       
+       @media (pointer: coarse) {
+           input, select, .btn {
+               min-height: 44px;
+           }
+       }
+   </style>
+</head>
+<body>
+   <header class="header">
+       <h1>⚡ Michael FX Journal</h1>
+   </header>
+   
+   <div class="stats-grid">
+       <div class="stat-card">
+           <div class="stat-label">Starting Balance</div>
+           <input type="number" class="stat-input" id="startingBalance" value="10000" onchange="updateDashboard()">
+       </div>
+       <div class="stat-card">
+           <div class="stat-label">Current Balance</div>
+           <div class="stat-value gold" id="currentBalance">$10,000.00</div>
+       </div>
+       <div class="stat-card">
+           <div class="stat-label">Total Trades</div>
+           <div class="stat-value" id="totalTrades">0</div>
+       </div>
+       <div class="stat-card">
+           <div class="stat-label">Win Rate</div>
+           <div class="stat-value" id="winRate">0%</div>
+       </div>
+       <div class="stat-card">
+           <div class="stat-label">Total Profit</div>
+           <div class="stat-value green" id="totalProfit">+$0.00</div>
+       </div>
+       <div class="stat-card">
+           <div class="stat-label">Consistency Score</div>
+           <div class="stat-value" id="consistencyScore">100%</div>
+       </div>
+       <div class="stat-card">
+           <div class="stat-label">Best Strategy</div>
+           <div class="stat-value gold" id="bestStrategy">-</div>
+       </div>
+   </div>
+   
+   <div class="charts-section">
+       <div class="chart-container">
+           <div class="chart-title">Trading Style Distribution</div>
+           <div class="chart-wrapper">
+               <canvas id="styleChart"></canvas>
+           </div>
+       </div>
+       <div class="chart-container">
+           <div class="chart-title">Top 5 Traded Pairs</div>
+           <div class="chart-wrapper">
+               <canvas id="pairsChart"></canvas>
+           </div>
+       </div>
+       <div class="chart-container">
+           <div class="chart-title">Performance by Pair</div>
+           <div class="chart-wrapper">
+               <canvas id="performanceChart"></canvas>
+           </div>
+       </div>
+   </div>
+   
+   <div class="action-bar">
+       <button class="btn btn-primary" onclick="saveData()">💾 Save</button>
+       <button class="btn btn-secondary" onclick="clearData()">🗑️ Clear</button>
+       <button class="btn btn-secondary" onclick="exportCSV()">📊 Export CSV</button>
+       <button class="btn btn-gold" id="premiumBtn" onclick="showPremiumModal()">🔓 Unlock Premium</button>
+   </div>
+   
+   <div class="table-container">
+       <table id="tradesTable">
+           <thead>
+               <tr>
+                   <th>Day</th>
+                   <th>Pair</th>
+                   <th>Strategy</th>
+                   <th>Rules?</th>
+                   <th>Time In</th>
+                   <th>Time Out</th>
+                   <th>Run Time</th>
+                   <th>Entry</th>
+                   <th>SL</th>
+                   <th>TP</th>
+                   <th>Profit $</th>
+                   <th>Risk %</th>
+                   <th>Win</th>
+                   <th>Loss</th>
+                   <th>Lot Size</th>
+                   <th>Pips</th>
+               </tr>
+           </thead>
+           <tbody id="tableBody">
+           </tbody>
+       </table>
+   </div>
+   
+   <div class="modal-overlay" id="premiumModal">
+       <div class="modal">
+           <div class="modal-icon">🔒</div>
+           <h2>Premium Locked</h2>
+           <p>Upgrade to the full 1,000-Day Michael FX Journal and Unlock Auto-Risk Management for just ₦10,000.</p>
+           
+           <div class="payment-box">
+               <div class="payment-detail">
+                   <span class="payment-label">Bank:</span>
+                   <span class="payment-value">OPay</span>
+               </div>
+               <div class="payment-detail">
+                   <span class="payment-label">Account:</span>
+                   <span class="payment-value">8112401459</span>
+               </div>
+               <div class="payment-detail">
+                   <span class="payment-label">Name:</span>
+                   <span class="payment-value">Michael Segun Martin</span>
+               </div>
+           </div>
+           
+           <a href="https://wa.me/qr/3CKSVZKTJMRBM1" class="whatsapp-btn" target="_blank">
+               📱 Send Payment Receipt via WhatsApp
+           </a>
+           
+           <input type="text" class="pin-input" id="unlockPin" placeholder="ENTER PIN" maxlength="12">
+           <button class="btn btn-primary" onclick="verifyUnlock()" style="width: 100%; max-width: none;">Unlock Now</button>
+       </div>
+   </div>
+   
+   <script>
+       const assetMultipliers = {
+           'EURUSD': 10000, 'GBPUSD': 10000, 'USDJPY': 100, 'USDCHF': 10000,
+           'AUDUSD': 10000, 'USDCAD': 10000, 'NZDUSD': 10000, 'EURGBP': 10000,
+           'EURJPY': 100, 'EURCHF': 10000, 'EURAUD': 10000, 'EURNZD': 10000,
+           'EURCAD': 10000, 'GBPJPY': 100, 'GBPCHF': 10000, 'GBPAUD': 10000,
+           'GBPNZD': 10000, 'GBPCAD': 10000, 'AUDJPY': 100, 'AUDCHF': 10000,
+           'AUDNZD': 10000, 'AUDCAD': 10000, 'NZDJPY': 100, 'NZDCHF': 10000,
+           'NZDCAD': 10000, 'CADJPY': 100, 'CADCHF': 10000, 'CHFJPY': 100,
+           'XAUUSD': 10, 'XAGUSD': 100, 'US30': 1, 'NAS100': 1, 'SPX500': 1, 'DAX30': 1,
+           'V10': 100, 'V10_1S': 100, 'V25': 100, 'V25_1S': 100, 'V50': 100, 'V50_1S': 100,
+           'V75': 100, 'V75_1S': 100, 'V100': 100, 'V100_1S': 100,
+           'STEP_INDEX': 100, 'BOOM_500': 100, 'BOOM_1000': 100,
+           'CRASH_500': 100, 'CRASH_1000': 100,
+           'JUMP_10': 100, 'JUMP_25': 100, 'JUMP_50': 100, 'JUMP_75': 100, 'JUMP_100': 100
+       };
+       
+       const forexPairs = Object.keys(assetMultipliers);
+       let isPremium = localStorage.getItem('michaelFxPremium') === 'true';
+       let charts = {};
+       
+       function generateTable() {
+           const tbody = document.getElementById('tableBody');
+           tbody.innerHTML = '';
+           const fragment = document.createDocumentFragment();
+           
+           for (let i = 1; i <= 1000; i++) {
+               const row = document.createElement('tr');
+               row.dataset.day = i;
+               
+               if (i > 5 && !isPremium) {
+                   row.classList.add('locked-row');
+                   row.style.opacity = '0.5';
+                   row.style.pointerEvents = 'none';
+               }
+               
+               row.innerHTML = `
+                   <td>${i}</td>
+                   <td>
+                       <select class="pair-select" onchange="handlePairChange(${i})">
+                           <option value="">Select</option>
+                           ${forexPairs.map(p => `<option value="${p}">${p}</option>`).join('')}
+                       </select>
+                   </td>
+                   <td><input type="text" class="strategy-input" placeholder="Strategy" onchange="updateDashboard()"></td>
+                   <td><input type="checkbox" class="rules-check"></td>
+                   <td><input type="time" class="time-in" onchange="calculateTime(${i})"></td>
+                   <td><input type="time" class="time-out" onchange="calculateTime(${i})"></td>
+                   <td><input type="text" class="running-time" readonly tabindex="-1"></td>
+                   <td><input type="number" class="entry" step="0.00001" onchange="calculateLotSize(${i})"></td>
+                   <td><input type="number" class="sl" step="0.00001" onchange="calculateLotSize(${i})"></td>
+                   <td><input type="number" class="tp" step="0.00001"></td>
+                   <td><input type="number" class="profit" readonly tabindex="-1"></td>
+                   <td><input type="number" class="risk" step="0.01" onchange="calculateLotSize(${i})"></td>
+                   <td><input type="checkbox" class="win-check" onchange="handleWinLoss(${i}, 'win')"></td>
+                   <td><input type="checkbox" class="loss-check" onchange="handleWinLoss(${i}, 'loss')"></td>
+                   <td><input type="number" class="lot-size" step="0.001" onchange="calculateRow(${i})"></td>
+                   <td><input type="number" class="pips" readonly tabindex="-1"></td>
+               `;
+               
+               fragment.appendChild(row);
+           }
+           
+           tbody.appendChild(fragment);
+       }
+       
+       function handlePairChange(day) {
+           calculateLotSize(day);
+           calculateRow(day);
+       }
+       
+       function calculateTime(day) {
+           const row = document.querySelector(`tr[data-day="${day}"]`);
+           const timeIn = row.querySelector('.time-in').value;
+           const timeOut = row.querySelector('.time-out').value;
+           const runningTimeInput = row.querySelector('.running-time');
+           
+           if (timeIn && timeOut) {
+               const start = new Date(`2000-01-01T${timeIn}`);
+               const end = new Date(`2000-01-01T${timeOut}`);
+               let diff = (end - start) / 1000 / 60;
+               if (diff < 0) diff += 24 * 60;
+               const hours = Math.floor(diff / 60);
+               const mins = Math.floor(diff % 60);
+               runningTimeInput.value = `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+           } else {
+               runningTimeInput.value = '';
+           }
+       }
+       
+       function calculateLotSize(day) {
+           const row = document.querySelector(`tr[data-day="${day}"]`);
+           const pair = row.querySelector('.pair-select').value;
+           const entry = parseFloat(row.querySelector('.entry').value);
+           const sl = parseFloat(row.querySelector('.sl').value);
+           const riskPercent = parseFloat(row.querySelector('.risk').value);
+           const lotInput = row.querySelector('.lot-size');
+           
+           if (!pair || !entry || !sl || !riskPercent) return;
+           
+           const startingBalance = parseFloat(document.getElementById('startingBalance').value) || 10000;
+           const riskAmount = startingBalance * (riskPercent / 100);
+           const multiplier = assetMultipliers[pair] || 10000;
+           
+           const stopDistance = Math.abs(entry - sl);
+           if (stopDistance === 0) return;
+           
+           const stopPips = stopDistance * multiplier;
+           const pipValue = pair.includes('JPY') ? 0.09 : pair.includes('XAU') ? 1 : 10;
+           
+           const lotSize = riskAmount / (stopPips * pipValue);
+           lotInput.value = Math.max(0.001, lotSize).toFixed(3);
+       }
+       
+       function handleWinLoss(day, type) {
+           if (day > 5 && !isPremium) {
+               showPremiumModal();
+               const row = document.querySelector(`tr[data-day="${day}"]`);
+               row.querySelector('.win-check').checked = false;
+               row.querySelector('.loss-check').checked = false;
+               return;
+           }
+           
+           const row = document.querySelector(`tr[data-day="${day}"]`);
+           const winCheck = row.querySelector('.win-check');
+           const lossCheck = row.querySelector('.loss-check');
+           
+           if (type === 'win' && winCheck.checked) {
+               lossCheck.checked = false;
+           } else if (type === 'loss' && lossCheck.checked) {
+               winCheck.checked = false;
+           }
+           
+           calculateRow(day);
+       }
+       
+       function calculateRow(day) {
+           const row = document.querySelector(`tr[data-day="${day}"]`);
+           const pair = row.querySelector('.pair-select').value;
+           const entry = parseFloat(row.querySelector('.entry').value) || 0;
+           const tp = parseFloat(row.querySelector('.tp').value) || 0;
+           const sl = parseFloat(row.querySelector('.sl').value) || 0;
+           const lotSize = parseFloat(row.querySelector('.lot-size').value) || 0;
+           const isWin = row.querySelector('.win-check').checked;
+           const isLoss = row.querySelector('.loss-check').checked;
+           const profitInput = row.querySelector('.profit');
+           const pipsInput = row.querySelector('.pips');
+           
+           if (!pair || !lotSize) {
+               profitInput.value = '';
+               pipsInput.value = '';
+               updateDashboard();
+               return;
+           }
+           
+           const multiplier = assetMultipliers[pair] || 10000;
+           const pipValue = pair.includes('JPY') ? 0.09 : pair.includes('XAU') ? 1 : 10;
+           
+           let pips = 0;
+           let profit = 0;
+           
+           if (isWin && tp) {
+               pips = (tp - entry) * multiplier;
+               profit = pips * lotSize * pipValue;
+           } else if (isLoss && sl) {
+               pips = (sl - entry) * multiplier;
+               profit = pips * lotSize * pipValue;
+           }
+           
+           pipsInput.value = pips.toFixed(2);
+           profitInput.value = profit.toFixed(2);
+           
+           updateDashboard();
+       }
+       
+       function updateDashboard() {
+           const rows = document.querySelectorAll('#tableBody tr');
+           const startingBalance = parseFloat(document.getElementById('startingBalance').value) || 10000;
+           
+           let totalTrades = 0;
+           let wins = 0;
+           let losses = 0;
+           let totalProfit = 0;
+           let maxProfit = 0;
+           let totalPositiveProfit = 0;
+           let winCount = 0;
+           let pairCount = {};
+           let pairProfit = {};
+           let styleCount = { scalp: 0, dayTrade: 0, swing: 0 };
+           let strategyStats = {};
+           
+           rows.forEach(row => {
+               const profit = parseFloat(row.querySelector('.profit').value) || 0;
+               const pair = row.querySelector('.pair-select').value;
+               const isWin = row.querySelector('.win-check').checked;
+               const isLoss = row.querySelector('.loss-check').checked;
+               const runningTime = row.querySelector('.running-time').value;
+               const strategy = row.querySelector('.strategy-input').value.trim().toUpperCase();
+               
+               if (isWin || isLoss) {
+                   totalTrades++;
+                   totalProfit += profit;
+                   
+                   if (isWin) {
+                       wins++;
+                       if (profit > 0) {
+                           totalPositiveProfit += profit;
+                           winCount++;
+                           if (profit > maxProfit) maxProfit = profit;
+                       }
+                   }
+                   if (isLoss) losses++;
+                   
+                   if (pair) {
+                       pairCount[pair] = (pairCount[pair] || 0) + 1;
+                       pairProfit[pair] = (pairProfit[pair] || 0) + profit;
+                   }
+                   
+                   if (runningTime) {
+                       const [hours, mins] = runningTime.split(':').map(Number);
+                       const totalMinutes = hours * 60 + mins;
+                       if (totalMinutes < 45) styleCount.scalp++;
+                       else if (totalMinutes < 420) styleCount.dayTrade++;
+                       else styleCount.swing++;
+                   }
+                   
+                   if (strategy) {
+                       if (!strategyStats[strategy]) {
+                           strategyStats[strategy] = { trades: 0, wins: 0, profit: 0, totalProfit: 0 };
+                       }
+                       strategyStats[strategy].trades++;
+                       strategyStats[strategy].totalProfit += profit;
+                       if (isWin) strategyStats[strategy].wins++;
+                   }
+               }
+           });
+           
+           document.getElementById('totalTrades').textContent = totalTrades;
+           document.getElementById('winRate').textContent = totalTrades > 0 ? ((wins / totalTrades) * 100).toFixed(1) + '%' : '0%';
+           
+           const profitElement = document.getElementById('totalProfit');
+           profitElement.textContent = (totalProfit >= 0 ? '+' : '') + '$' + totalProfit.toFixed(2);
+           profitElement.className = 'stat-value ' + (totalProfit >= 0 ? 'green' : 'red');
+           
+           const currentBalance = startingBalance + totalProfit;
+           document.getElementById('currentBalance').textContent = '$' + currentBalance.toFixed(2);
+           
+           // Fixed Consistency Score Logic
+           let consistencyScore = 100;
+           if (winCount === 0 || totalPositiveProfit === 0) {
+               consistencyScore = 100;
+           } else if (winCount === 1) {
+               consistencyScore = 100;
+           } else if (winCount > 1 && maxProfit > 0) {
+               consistencyScore = 100 - ((maxProfit / totalPositiveProfit) * 100);
+           }
+           document.getElementById('consistencyScore').textContent = Math.max(0, Math.min(100, consistencyScore)).toFixed(1) + '%';
+           
+           // Fixed Best Strategy Logic
+           let bestStrategy = '-';
+           let bestScore = -Infinity;
+           
+           for (const [strat, stats] of Object.entries(strategyStats)) {
+               if (stats.trades >= 2) {
+                   const winRate = (stats.wins / stats.trades) * 100;
+                   const profitFactor = stats.totalProfit > 0 ? stats.totalProfit : 0;
+                   const score = (winRate * 0.4) + (Math.min(profitFactor / 100, 50) * 0.6);
+                   
+                   if (score > bestScore) {
+                       bestScore = score;
+                       bestStrategy = `${strat} (${winRate.toFixed(0)}% WR, $${stats.totalProfit.toFixed(0)})`;
+                   }
+               }
+           }
+           
+           document.getElementById('bestStrategy').textContent = bestStrategy;
+           
+           updateCharts(styleCount, pairCount, pairProfit);
+       }
+       
+       function updateCharts(styleCount, pairCount, pairProfit) {
+           Object.values(charts).forEach(chart => {
+               if (chart) chart.destroy();
+           });
+           
+           const commonOptions = {
+               responsive: true,
+               maintainAspectRatio: false,
+               plugins: {
+                   legend: {
+                       labels: {
+                           color: '#94a3b8',
+                           font: { size: 11, family: '-apple-system, BlinkMacSystemFont, sans-serif' },
+                           padding: 10
+                       }
+                   }
+               }
+           };
+           
+           // Chart 1: Trading Style Pie
+           const styleCtx = document.getElementById('styleChart');
+           if (styleCtx) {
+               charts.style = new Chart(styleCtx.getContext('2d'), {
+                   type: 'doughnut',
+                   data: {
+                       labels: ['Scalp', 'Day', 'Swing'],
+                       datasets: [{
+                           data: [styleCount.scalp, styleCount.dayTrade, styleCount.swing],
+                           backgroundColor: ['#00f5ff', '#ffd700', '#ff4757'],
+                           borderWidth: 2,
+                           borderColor: '#0a0e17'
+                       }]
+                   },
+                   options: {
+                       ...commonOptions,
+                       cutout: '60%',
+                       plugins: {
+                           ...commonOptions.plugins,
+                           legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 } }
+                       }
+                   }
+               });
+           }
+           
+           // Chart 2: Top 5 Traded Pairs
+           const sortedPairs = Object.entries(pairCount)
+               .sort((a, b) => b[1] - a[1])
+               .slice(0, 5);
+           
+           const pairsCtx = document.getElementById('pairsChart');
+           if (pairsCtx) {
+               charts.pairs = new Chart(pairsCtx.getContext('2d'), {
+                   type: 'bar',
+                   data: {
+                       labels: sortedPairs.map(p => p[0]),
+                       datasets: [{
+                           label: 'Trades',
+                           data: sortedPairs.map(p => p[1]),
+                           backgroundColor: '#00f5ff',
+                           borderRadius: 6,
+                           borderSkipped: false
+                       }]
+                   },
+                   options: {
+                       ...commonOptions,
+                       plugins: { legend: { display: false } },
+                       scales: {
+                           y: { 
+                               ticks: { color: '#94a3b8', font: { size: 10 } }, 
+                               grid: { color: 'rgba(255,255,255,0.05)' },
+                               beginAtZero: true
+                           },
+                           x: { 
+                               ticks: { color: '#94a3b8', font: { size: 10 } }, 
+                               grid: { display: false } 
+                           }
+                       }
+                   }
+               });
+           }
+           
+           // Chart 3: Performance by Pair
+           const performancePairs = Object.entries(pairProfit)
+               .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+               .slice(0, 5);
+           
+           const perfCtx = document.getElementById('performanceChart');
+           if (perfCtx) {
+               charts.performance = new Chart(perfCtx.getContext('2d'), {
+                   type: 'bar',
+                   data: {
+                       labels: performancePairs.map(p => p[0]),
+                       datasets: [{
+                           label: 'Profit/Loss $',
+                           data: performancePairs.map(p => p[1]),
+                           backgroundColor: performancePairs.map(p => p[1] >= 0 ? '#2ed573' : '#ff4757'),
+                           borderRadius: 6,
+                           borderSkipped: false
+                       }]
+                   },
+                   options: {
+                       ...commonOptions,
+                       plugins: { legend: { display: false } },
+                       scales: {
+                           y: { 
+                               ticks: { 
+                                   color: '#94a3b8', 
+                                   font: { size: 10 },
+                                   callback: function(value) { return '$' + value; }
+                               }, 
+                               grid: { color: 'rgba(255,255,255,0.05)' },
+                               beginAtZero: true
+                           },
+                           x: { 
+                               ticks: { color: '#94a3b8', font: { size: 10 } }, 
+                               grid: { display: false } 
+                           }
+                       }
+                   }
+               });
+           }
+       }
+       
+       function saveData() {
+           const data = {
+               startingBalance: document.getElementById('startingBalance').value,
+               trades: []
+           };
+           
+           document.querySelectorAll('#tableBody tr').forEach(row => {
+               data.trades.push({
+                   day: row.dataset.day,
+                   pair: row.querySelector('.pair-select').value,
+                   strategy: row.querySelector('.strategy-input').value,
+                   rules: row.querySelector('.rules-check').checked,
+                   timeIn: row.querySelector('.time-in').value,
+                   timeOut: row.querySelector('.time-out').value,
+                   runningTime: row.querySelector('.running-time').value,
+                   entry: row.querySelector('.entry').value,
+                   sl: row.querySelector('.sl').value,
+                   tp: row.querySelector('.tp').value,
+                   profit: row.querySelector('.profit').value,
+                   risk: row.querySelector('.risk').value,
+                   win: row.querySelector('.win-check').checked,
+                   loss: row.querySelector('.loss-check').checked,
+                   lotSize: row.querySelector('.lot-size').value,
+                   pips: row.querySelector('.pips').value
+               });
+           });
+           
+           localStorage.setItem('michaelFxData', JSON.stringify(data));
+           
+           // Visual feedback
+           const btn = event.target;
+           const originalText = btn.textContent;
+           btn.textContent = '✓ Saved!';
+           btn.style.background = '#2ed573';
+           setTimeout(() => {
+               btn.textContent = originalText;
+               btn.style.background = '';
+           }, 1500);
+       }
+       
+       function loadState() {
+           const saved = localStorage.getItem('michaelFxData');
+           if (!saved) return;
+           
+           try {
+               const data = JSON.parse(saved);
+               if (data.startingBalance) {
+                   document.getElementById('startingBalance').value = data.startingBalance;
+               }
+               
+               data.trades.forEach(trade => {
+                   const row = document.querySelector(`tr[data-day="${trade.day}"]`);
+                   if (!row) return;
+                   
+                   row.querySelector('.pair-select').value = trade.pair || '';
+                   row.querySelector('.strategy-input').value = trade.strategy || '';
+                   row.querySelector('.rules-check').checked = trade.rules || false;
+                   row.querySelector('.time-in').value = trade.timeIn || '';
+                   row.querySelector('.time-out').value = trade.timeOut || '';
+                   row.querySelector('.running-time').value = trade.runningTime || '';
+                   row.querySelector('.entry').value = trade.entry || '';
+                   row.querySelector('.sl').value = trade.sl || '';
+                   row.querySelector('.tp').value = trade.tp || '';
+                   row.querySelector('.profit').value = trade.profit || '';
+                   row.querySelector('.risk').value = trade.risk || '';
+                   row.querySelector('.win-check').checked = trade.win || false;
+                   row.querySelector('.loss-check').checked = trade.loss || false;
+                   row.querySelector('.lot-size').value = trade.lotSize || '';
+                   row.querySelector('.pips').value = trade.pips || '';
+               });
+               
+               updateDashboard();
+           } catch (e) {
+               console.error('Error loading data:', e);
+           }
+       }
+       
+       function clearData() {
+           if (!isPremium) {
+               showPremiumModal();
+               return;
+           }
+           
+           if (confirm('Clear all data? This cannot be undone.')) {
+               localStorage.removeItem('michaelFxData');
+               document.getElementById('startingBalance').value = '10000';
+               generateTable();
+               updateDashboard();
+           }
+       }
+       
+       function exportCSV() {
+           let csv = 'Day,Pair,Strategy,Rules,Time In,Time Out,Running Time,Entry,SL,TP,Profit,Risk,Win,Loss,Lot Size,Pips\n';
+           
+           document.querySelectorAll('#tableBody tr').forEach(row => {
+               const day = row.dataset.day;
+               const pair = row.querySelector('.pair-select').value;
+               const strategy = row.querySelector('.strategy-input').value;
+               const rules = row.querySelector('.rules-check').checked ? 'Yes' : 'No';
+               const timeIn = row.querySelector('.time-in').value;
+               const timeOut = row.querySelector('.time-out').value;
+               const runningTime = row.querySelector('.running-time').value;
+               const entry = row.querySelector('.entry').value;
+               const sl = row.querySelector('.sl').value;
+               const tp = row.querySelector('.tp').value;
+               const profit = row.querySelector('.profit').value;
+               const risk = row.querySelector('.risk').value;
+               const win = row.querySelector('.win-check').checked ? 'Yes' : 'No';
+               const loss = row.querySelector('.loss-check').checked ? 'Yes' : 'No';
+               const lotSize = row.querySelector('.lot-size').value;
+               const pips = row.querySelector('.pips').value;
+               
+               csv += `${day},"${pair}","${strategy}",${rules},${timeIn},${timeOut},${runningTime},${entry},${sl},${tp},${profit},${risk},${win},${loss},${lotSize},${pips}\n`;
+           });
+           
+           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+           const url = window.URL.createObjectURL(blob);
+           const a = document.createElement('a');
+           a.href = url;
+           a.download = `michael_fx_journal_${new Date().toISOString().split('T')[0]}.csv`;
+           document.body.appendChild(a);
+           a.click();
+           document.body.removeChild(a);
+           window.URL.revokeObjectURL(url);
+       }
+       
+       function showPremiumModal() {
+           document.getElementById('premiumModal').classList.add('active');
+           document.getElementById('unlockPin').value = '';
+           setTimeout(() => document.getElementById('unlockPin').focus(), 100);
+       }
+       
+       function verifyUnlock() {
+           const pin = document.getElementById('unlockPin').value.toUpperCase();
+           
+           if (pin === 'KILLZONE2026') {
+               isPremium = true;
+               localStorage.setItem('michaelFxPremium', 'true');
+               document.getElementById('premiumModal').classList.remove('active');
+               
+               const btn = document.getElementById('premiumBtn');
+               btn.textContent = 'Premium Active ✅';
+               btn.disabled = true;
+               btn.classList.remove('btn-gold');
+               btn.style.background = '#2ed573';
+               
+               document.querySelectorAll('.locked-row').forEach(row => {
+                   row.classList.remove('locked-row');
+                   row.style.opacity = '1';
+                   row.style.pointerEvents = 'auto';
+               });
+               
+               alert('Premium unlocked! Welcome to the full experience. 🎉');
+           } else {
+               alert('Invalid PIN. Please contact support if you need assistance.');
+               document.getElementById('unlockPin').value = '';
+               document.getElementById('unlockPin').focus();
+           }
+       }
+       
+       // Handle window resize for charts
+       let resizeTimeout;
+       window.addEventListener('resize', () => {
+           clearTimeout(resizeTimeout);
+           resizeTimeout = setTimeout(() => {
+               updateDashboard();
+           }, 250);
+       });
+       
+       document.addEventListener('DOMContentLoaded', function() {
+           generateTable();
+           
+           if (isPremium) {
+               const btn = document.getElementById('premiumBtn');
+               btn.textContent = 'Premium Active ✅';
+               btn.disabled = true;
+               btn.classList.remove('btn-gold');
+               btn.style.background = '#2ed573';
+               
+               document.querySelectorAll('#tableBody tr').forEach((row, index) => {
+                   if (index >= 5) {
+                       row.classList.remove('locked-row');
+                       row.style.opacity = '1';
+                       row.style.pointerEvents = 'auto';
+                   }
+               });
+           }
+           
+           loadState();
+           
+           document.getElementById('premiumModal').addEventListener('click', function(e) {
+               if (e.target === this) {
+                   this.classList.remove('active');
+               }
+           });
+           
+           document.getElementById('unlockPin').addEventListener('keypress', function(e) {
+               if (e.key === 'Enter') verifyUnlock();
+           });
+       });
+   </script>
+</body>
+</html>
